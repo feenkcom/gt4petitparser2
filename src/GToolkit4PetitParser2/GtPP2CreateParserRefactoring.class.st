@@ -5,7 +5,9 @@ Class {
 		'source',
 		'className',
 		'category',
-		'ast'
+		'ast',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit4PetitParser2-Refactoring '
 }
@@ -17,6 +19,17 @@ GtPP2CreateParserRefactoring class >> model: aRBNamespace className: aSymbol cat
 		className: aSymbol;
 		category: packageName;
 		source: aString;
+		yourself
+]
+
+{ #category : #'instance creation' }
+GtPP2CreateParserRefactoring class >> model: aRBNamespace className: aSymbol package: aPackageName tag: aTagName source: aString [
+	^ (self
+		model: aRBNamespace
+		className: aSymbol
+		category: nil
+		source: aString)
+		package: aPackageName tag: aTagName;
 		yourself
 ]
 
@@ -89,6 +102,18 @@ GtPP2CreateParserRefactoring >> createAst [
 GtPP2CreateParserRefactoring >> createParserClass [
 	| variables |
 	variables := ast statements collect: [ :each | each variable name ].
+	packageName
+		ifNotNil: [ ^ self model
+				defineClassWithDefinition: (String
+						streamContents: [ :stream | 
+							stream << 'PP2CompositeNode << ' << className asSymbol storeString
+								<< ' slots: {'.
+							variables
+								do: [ :name | stream << name asSymbol storeString ]
+								separatedBy: [ stream << '. ' ].
+							stream << '}; package: ' << packageName storeString.
+							tagName isEmptyOrNil
+								ifFalse: [ stream << '; tag: ' << tagName storeString ] ]) ].
 	self model
 		defineClass: ('PP2CompositeNode subclass: #<1s> instanceVariableNames: ''<2s>'' classVariableNames: '''' poolDictionaries: '''' category: <3p>'
 				expandMacrosWith: className
@@ -106,6 +131,12 @@ GtPP2CreateParserRefactoring >> createStartMethod [
 { #category : #accessing }
 GtPP2CreateParserRefactoring >> gtDescription [
 	^ 'Create PP2 class ' , className
+]
+
+{ #category : #accessing }
+GtPP2CreateParserRefactoring >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName
 ]
 
 { #category : #transforming }

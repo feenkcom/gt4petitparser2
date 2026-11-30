@@ -110,7 +110,8 @@ GtPP2CreateParserRefactoringController >> refactoring [
 	^ GtPP2CreateParserRefactoring
 		model: self createModel
 		className: className
-		category: self category
+		package: package trim
+		tag: (tag isEmptyOrNil ifFalse: [ tag trim ])
 		source: source
 ]
 
