@@ -75,7 +75,7 @@ GtPP2CreateParserRefactoringExamples >> simpleParserInTaggedPackage [
 expr := (number , ''+'' asPParser , number) / number'.
 	refactoring primitiveExecute.
 	parser := model classNamed: #GtPlacementPreviewParser.
-	self assert: parser packageName asString equals: packageName.
+	self assert: parser packageName equals: packageName.
 	self assert: parser tagName equals: 'Placement-Tag'.
 	self assert: (parser directlyDefinesMethod: #number).
 	self assert: parser instanceVariableNames asArray equals: #('number' 'expr').
