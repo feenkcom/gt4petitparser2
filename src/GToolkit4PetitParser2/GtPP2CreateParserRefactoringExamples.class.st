@@ -58,3 +58,31 @@ expr := (number , ''+'' asPParser , number) / number'.
 	^ (number , ''+'' asPParser , number) / number'.
 	^ model
 ]
+
+{ #category : #examples }
+GtPP2CreateParserRefactoringExamples >> simpleParserInTaggedPackage [
+	<gtExample>
+	| model refactoring packageName parser |
+	model := GtRBNamespace new.
+	packageName := self class package name , '-PlacementPreview-'
+			, UUID new asString.
+	refactoring := GtPP2CreateParserRefactoring
+			model: model
+			className: #GtPlacementPreviewParser
+			package: packageName
+			tag: 'Placement-Tag'
+			source: 'number := #digit asPParser plus.
+expr := (number , ''+'' asPParser , number) / number'.
+	refactoring primitiveExecute.
+	parser := model classNamed: #GtPlacementPreviewParser.
+	self assert: parser packageName equals: packageName.
+	self assert: parser tagName equals: 'Placement-Tag'.
+	self assert: (parser directlyDefinesMethod: #number).
+	self assert: parser instanceVariableNames asArray equals: #('number' 'expr').
+	self
+		assert: (model changes changes
+				anySatisfy: [ :change | 
+					(change isKindOf: GtRBAddClassChange)
+						and: [ change changeClassName = parser name ] ]).
+	^ parser
+]
